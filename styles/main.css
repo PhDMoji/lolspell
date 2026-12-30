@@ -88,3 +88,72 @@ button {
 min-height: 34px;
 touch-action: manipulation;
 }
+
+/* === THEME HUD XENEON EDGE (POLISH VISUEL) === */
+:root {
+--hud-bg: #090b10;
+--hud-panel: rgba(18, 22, 33, 0.88);
+--hud-card: rgba(27, 33, 49, 0.78);
+--hud-border: rgba(212, 175, 95, 0.22);
+--hud-accent: #e5b85c;
+--hud-text: #f3f5f8;
+--hud-muted: #9aa4b8;
+}
+
+body {
+background:
+radial-gradient(circle at 18% 0%, rgba(229, 184, 92, 0.08), transparent 42%),
+radial-gradient(circle at 85% 15%, rgba(76, 130, 255, 0.08), transparent 45%),
+var(--hud-bg) !important;
+color: var(--hud-text);
+}
+
+/* Colonnes de rôles en cartes HUD */
+[class*="role"], .lane, .column {
+background: var(--hud-panel);
+border: 1px solid var(--hud-border);
+border-radius: 12px;
+padding: 10px;
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Boutons d'action et modificateurs */
+button {
+border-radius: 8px;
+border: 1px solid rgba(255, 255, 255, 0.12);
+background: rgba(34, 41, 60, 0.9);
+color: var(--hud-text);
+font-weight: 600;
+transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+button:active {
+transform: scale(0.97);
+border-color: var(--hud-accent);
+}
+
+button[aria-pressed="true"], button.active, .is-active {
+background: linear-gradient(135deg, rgba(229, 184, 92, 0.28), rgba(229, 184, 92, 0.12));
+border-color: var(--hud-accent);
+color: #fff3d1;
+}
+
+/* Cartes de sorts : alignement horizontal et lecture instantanée */
+.spell-card, .spell-btn, [class*="spell"] {
+background: var(--hud-card);
+border: 1px solid rgba(255, 255, 255, 0.08);
+border-radius: 10px;
+padding: 10px 14px;
+gap: 12px;
+}
+
+.spell-card img, .spell-btn img, [class*="spell"] img {
+border-radius: 8px;
+box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* Chiffres stables pendant le décompte */
+[class*="timer"], [class*="cd"], .cooldown {
+font-variant-numeric: tabular-nums;
+letter-spacing: 0.02em;
+}
