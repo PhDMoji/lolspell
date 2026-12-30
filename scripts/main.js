@@ -544,3 +544,54 @@ rightGroup.append(lockBtn, soundBtn);
 toolbar.appendChild(rightGroup);
 }
 });
+
+
+/* === PATCH JGL TP QUEST === */
+window.addEventListener("DOMContentLoaded", () => {
+const applyLayoutSwap = () => {
+const roles = document.querySelectorAll("#roles > *");
+if (roles.length < 2) return;
+const topCol = roles[0];
+const jglCol = roles[1];
+
+// 1. Masquer la ligne / carte TP+ en bas de TOP
+topCol.querySelectorAll("*").forEach((el) => {
+  const firstText = (el.childNodes[0]?.textContent || "").trim();
+  if (firstText === "TP+" || /tp\s*quête/i.test(el.textContent || "") && el.closest("[class*='row'], [class*='slot'], .spell-row, .tp-extra")) {
+    const target = el.closest("[class*='row'], [class*='slot'], .spell-row, .tp-extra") || el;
+    if (target !== topCol && target.querySelector("img")) {
+      target.style.display = "none";
+    }
+  }
+});
+
+// 2. Remplacer le contenu visuel du slot S2 de JGL par TP quête (390s)
+const jglSlots = Array.from(jglCol.querySelectorAll("*")).filter((el) => {
+  const t = (el.childNodes[0]?.textContent || "").trim();
+  return t === "S2";
+});
+const jglS2 = jglSlots[0]?.parentElement;
+const topTpQuestImg = topCol.querySelector("img[src*='tp' i], img[alt*='tp' i]") || Array.from(topCol.querySelectorAll("img")).pop();
+
+if (jglS2 && topTpQuestImg) {
+  const jglImg = jglS2.querySelector("img");
+  if (jglImg) {
+    jglImg.src = topTpQuestImg.src;
+    jglImg.alt = "TP quête";
+  }
+  jglS2.querySelectorAll("button, span, div").forEach((node) => {
+    if (node.children.length === 0) {
+      const txt = node.textContent.trim();
+      if (/châtiment|smite/i.test(txt)) node.textContent = "TP quête";
+      if (/^90s$/i.test(txt)) node.textContent = "390s";
+    }
+  });
+}
+};
+
+applyLayoutSwap();
+const rolesRoot = document.getElementById("roles");
+if (rolesRoot) {
+new MutationObserver(applyLayoutSwap).observe(rolesRoot, { childList: true, subtree: true });
+}
+});
