@@ -545,53 +545,95 @@ toolbar.appendChild(rightGroup);
 }
 });
 
-
 /* === PATCH JGL TP QUEST === */
 window.addEventListener("DOMContentLoaded", () => {
-const applyLayoutSwap = () => {
+const TARGET_SECONDS = 390;
+
+const getTpSrc = () => {
 const roles = document.querySelectorAll("#roles > *");
-if (roles.length < 2) return;
 const topCol = roles[0];
-const jglCol = roles[1];
-
-// 1. Masquer la ligne / carte TP+ en bas de TOP
-topCol.querySelectorAll("*").forEach((el) => {
-  const firstText = (el.childNodes[0]?.textContent || "").trim();
-  if (firstText === "TP+" || /tp\s*quête/i.test(el.textContent || "") && el.closest("[class*='row'], [class*='slot'], .spell-row, .tp-extra")) {
-    const target = el.closest("[class*='row'], [class*='slot'], .spell-row, .tp-extra") || el;
-    if (target !== topCol && target.querySelector("img")) {
-      target.style.display = "none";
-    }
-  }
-});
-
-// 2. Remplacer le contenu visuel du slot S2 de JGL par TP quête (390s)
-const jglSlots = Array.from(jglCol.querySelectorAll("*")).filter((el) => {
-  const t = (el.childNodes[0]?.textContent || "").trim();
-  return t === "S2";
-});
-const jglS2 = jglSlots[0]?.parentElement;
-const topTpQuestImg = topCol.querySelector("img[src*='tp' i], img[alt*='tp' i]") || Array.from(topCol.querySelectorAll("img")).pop();
-
-if (jglS2 && topTpQuestImg) {
-  const jglImg = jglS2.querySelector("img");
-  if (jglImg) {
-    jglImg.src = topTpQuestImg.src;
-    jglImg.alt = "TP quête";
-  }
-  jglS2.querySelectorAll("button, span, div").forEach((node) => {
-    if (node.children.length === 0) {
-      const txt = node.textContent.trim();
-      if (/châtiment|smite/i.test(txt)) node.textContent = "TP quête";
-      if (/^90s$/i.test(txt)) node.textContent = "390s";
-    }
-  });
-}
+if (!topCol) return "";
+const imgs = Array.from(topCol.querySelectorAll("img"));
+const tpImg = imgs.find((i) => /tp|teleport/i.test((i.alt || "") + (i.src || ""))) || imgs[1] || imgs[0];
+return tpImg ? tpImg.src : "";
 };
 
-applyLayoutSwap();
+const getJglS2Container = () => {
+const roles = document.querySelectorAll("#roles > *");
+const jglCol = roles[1];
+if (!jglCol) return null;
+const s2Label = Array.from(jglCol.querySelectorAll("*")).find(
+  (el) => (el.childNodes[0]?.textContent || "").trim() === "S2"
+);
+return s2Label ? s2Label.parentElement : null;
+};
+
+const syncJglTpQuestVisual = () => {
+const jglS2 = getJglS2Container();
+if (!jglS2) return;
+
+const tpSrc = getTpSrc();
+const img = jglS2.querySelector("img");
+if (img && tpSrc && img.src !== tpSrc) {
+  img.src = tpSrc;
+  img.alt = "TP quête";
+}
+
+jglS2.querySelectorAll("button, span, div").forEach((node) => {
+  if (node.children.length === 0) {
+    const txt = node.textContent.trim();
+    if (/châtiment|smite/i.test(txt)) node.textContent = "TP quête";
+    if (/^90s$/i.test(txt)) node.textContent = `${TARGET_SECONDS}s`;
+  }
+});
+};
+
+// Recale les timers actifs qui démarrent à ~90s sur JGL S2
+const patchTimersTo390 = () => {
+const jglS2 = getJglS2Container();
+if (!jglS2) return;
+const now = Date.now();
+
+const walk = (obj, depth = 0) => {
+  if (!obj || typeof obj !== "object" || depth > 4) return;
+  for (const k of Object.keys(obj)) {
+    const v = obj[k];
+    if (typeof v === "number" && v > now && v - now <= 95000 && v - now >= 80000) {
+      obj[k] = now + TARGET_SECONDS * 1000;
+    } else if (typeof v === "number" && v <= 95 && v >= 80 && /end|expire|cd|rem|timer|time/i.test(k)) {
+      obj[k] = TARGET_SECONDS;
+    }
+  }
+};
+
+// Fallback DOM : si un texte affiche 1:30 ou 90s juste après clic sur JGL S2
+jglS2.querySelectorAll("span, div, strong").forEach((el) => {
+  if (el.children.length === 0) {
+    const t = el.textContent.trim();
+    if (t === "1:30" || t === "01:30" || t === "90s") {
+      el.textContent = "6:30";
+    }
+  }
+});
+walk(window.__LOLSPELL_STATE__);
+};
+
+document.addEventListener("click", (e) => {
+const jglS2 = getJglS2Container();
+if (!jglS2 || !jglS2.contains(e.target)) return;
+if (e.target.closest("#pickerBackdrop, .picker")) return;
+
+syncJglTpQuestVisual();
+setTimeout(() => {
+  syncJglTpQuestVisual();
+  patchTimersTo390();
+}, 60);
+setTimeout(patchTimersTo390, 350);
+}, true);
+
+syncJglTpQuestVisual();
 const rolesRoot = document.getElementById("roles");
 if (rolesRoot) {
-new MutationObserver(applyLayoutSwap).observe(rolesRoot, { childList: true, subtree: true });
+new MutationObserver(syncJglTpQuestVisual).observe(rolesRoot, { childList: true, subtree: true });
 }
 });
