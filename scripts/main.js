@@ -1,4 +1,4 @@
-const DDRAGON_VER = "14.24.1";
+﻿const DDRAGON_VER = "14.24.1";
 const SPELLS = {
   Flash: { name: "Saut éclair", cd: 300, icon: "SummonerFlash.png" },
   Teleport: { name: "Téléportation", cd: 300, icon: "SummonerTeleport.png" },
@@ -14,7 +14,7 @@ const SPELLS = {
 
 const ROLES = [
   { id: "TOP", label: "TOP", defaultSpells: ["Flash", "Teleport"] },
-  { id: "JGL", label: "JGL", defaultSpells: ["Flash", "TeleportPlus"] },
+  { id: "JGL", label: "JGL", defaultSpells: ["Flash", "Smite"] },
   { id: "MID", label: "MID", defaultSpells: ["Flash", "Ignite"] },
   { id: "ADC", label: "ADC", defaultSpells: ["Flash", "Heal"] },
   { id: "SUP", label: "SUP", defaultSpells: ["Flash", "Exhaust"] }
@@ -48,6 +48,17 @@ for (const r of ROLES) {
     alerted30: false,
     ready: false
   }));
+  if (r.id === "TOP") {
+    slots.push({
+      id: "TOP-bonus",
+      key: "TeleportPlus",
+      fixed: true,
+      endAt: 0,
+      duration: 0,
+      alerted30: false,
+      ready: false
+    });
+  }
   state.roles[r.id] = {
     bootIdx: 0,
     cosmic: false,
@@ -128,8 +139,9 @@ function getBootsList(roleId) {
 
 function getSpellCooldown(roleId, spellKey) {
   const spec = SPELLS[spellKey] || SPELLS.Flash;
-  let base = spec.cd;
+  if (spellKey === "TeleportPlus") return spec.cd;
 
+  let base = spec.cd;
   if (spellKey === "Teleport") {
     if (roleId === "TOP" && state.topTpEvo) base = 210;
     else if (roleId !== "TOP" && state.otherTpEvo) base = 240;
@@ -197,6 +209,7 @@ function openPicker(roleId, slotIdx) {
   grid.innerHTML = "";
 
   for (const [key, spec] of Object.entries(SPELLS)) {
+    if (key === "TeleportPlus") continue;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "pick-item";
@@ -342,10 +355,7 @@ function renderAll() {
       let pressTimer = null;
       let longPressed = false;
 
-      const isSubControl = (e) => Boolean(e.target.closest(".running-bar, .prep-bar, button"));
-
-      card.addEventListener("pointerdown", (e) => {
-        if (isSubControl(e)) return;
+      main.addEventListener("pointerdown", () => {
         longPressed = false;
         if (slot.endAt || slot.ready) {
           pressTimer = setTimeout(() => {
@@ -360,12 +370,11 @@ function renderAll() {
         clearTimeout(pressTimer);
         pressTimer = null;
       };
-      card.addEventListener("pointerup", clearPress);
-      card.addEventListener("pointerleave", clearPress);
-      card.addEventListener("pointercancel", clearPress);
+      main.addEventListener("pointerup", clearPress);
+      main.addEventListener("pointerleave", clearPress);
+      main.addEventListener("pointercancel", clearPress);
 
-      card.addEventListener("click", (e) => {
-        if (isSubControl(e)) return;
+      main.addEventListener("click", () => {
         if (longPressed) return;
         if (slot.endAt) return;
         startSlot(role.id, idx);
@@ -525,14 +534,106 @@ renderAll();
 setInterval(tick, 250);
 
 window.addEventListener("DOMContentLoaded", () => {
-  const toolbar = document.querySelector(".toolbar");
-  const lockBtn = document.getElementById("lockBtn");
-  const soundBtn = document.getElementById("soundBtn");
-  if (toolbar && lockBtn && soundBtn && !lockBtn.closest(".toolbar-right")) {
-    const rightGroup = document.createElement("div");
-    rightGroup.className = "toolbar-right";
-    rightGroup.style.cssText = "margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;";
-    rightGroup.append(lockBtn, soundBtn);
-    toolbar.appendChild(rightGroup);
+const toolbar = document.querySelector(".toolbar");
+const lockBtn = document.getElementById("lockBtn");
+const soundBtn = document.getElementById("soundBtn");
+if (toolbar && lockBtn && soundBtn) {
+const rightGroup = document.createElement("div");
+rightGroup.style.cssText = "margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;";
+rightGroup.append(lockBtn, soundBtn);
+toolbar.appendChild(rightGroup);
+}
+});
+
+/* === PATCH JGL TP QUEST === */
+window.addEventListener("DOMContentLoaded", () => {
+const TARGET_SECONDS = 390;
+
+const getTpSrc = () => {
+const roles = document.querySelectorAll("#roles > *");
+const topCol = roles[0];
+if (!topCol) return "";
+const imgs = Array.from(topCol.querySelectorAll("img"));
+const tpImg = imgs.find((i) => /tp|teleport/i.test((i.alt || "") + (i.src || ""))) || imgs[1] || imgs[0];
+return tpImg ? tpImg.src : "";
+};
+
+const getJglS2Container = () => {
+const roles = document.querySelectorAll("#roles > *");
+const jglCol = roles[1];
+if (!jglCol) return null;
+const s2Label = Array.from(jglCol.querySelectorAll("*")).find(
+  (el) => (el.childNodes[0]?.textContent || "").trim() === "S2"
+);
+return s2Label ? s2Label.parentElement : null;
+};
+
+const syncJglTpQuestVisual = () => {
+const jglS2 = getJglS2Container();
+if (!jglS2) return;
+
+const tpSrc = getTpSrc();
+const img = jglS2.querySelector("img");
+if (img && tpSrc && img.src !== tpSrc) {
+  img.src = tpSrc;
+  img.alt = "TP quête";
+}
+
+jglS2.querySelectorAll("button, span, div").forEach((node) => {
+  if (node.children.length === 0) {
+    const txt = node.textContent.trim();
+    if (/châtiment|smite/i.test(txt)) node.textContent = "TP quête";
+    if (/^90s$/i.test(txt)) node.textContent = `${TARGET_SECONDS}s`;
   }
+});
+};
+
+// Recale les timers actifs qui démarrent à ~90s sur JGL S2
+const patchTimersTo390 = () => {
+const jglS2 = getJglS2Container();
+if (!jglS2) return;
+const now = Date.now();
+
+const walk = (obj, depth = 0) => {
+  if (!obj || typeof obj !== "object" || depth > 4) return;
+  for (const k of Object.keys(obj)) {
+    const v = obj[k];
+    if (typeof v === "number" && v > now && v - now <= 95000 && v - now >= 80000) {
+      obj[k] = now + TARGET_SECONDS * 1000;
+    } else if (typeof v === "number" && v <= 95 && v >= 80 && /end|expire|cd|rem|timer|time/i.test(k)) {
+      obj[k] = TARGET_SECONDS;
+    }
+  }
+};
+
+// Fallback DOM : si un texte affiche 1:30 ou 90s juste après clic sur JGL S2
+jglS2.querySelectorAll("span, div, strong").forEach((el) => {
+  if (el.children.length === 0) {
+    const t = el.textContent.trim();
+    if (t === "1:30" || t === "01:30" || t === "90s") {
+      el.textContent = "6:30";
+    }
+  }
+});
+walk(window.__LOLSPELL_STATE__);
+};
+
+document.addEventListener("click", (e) => {
+const jglS2 = getJglS2Container();
+if (!jglS2 || !jglS2.contains(e.target)) return;
+if (e.target.closest("#pickerBackdrop, .picker")) return;
+
+syncJglTpQuestVisual();
+setTimeout(() => {
+  syncJglTpQuestVisual();
+  patchTimersTo390();
+}, 60);
+setTimeout(patchTimersTo390, 350);
+}, true);
+
+syncJglTpQuestVisual();
+const rolesRoot = document.getElementById("roles");
+if (rolesRoot) {
+new MutationObserver(syncJglTpQuestVisual).observe(rolesRoot, { childList: true, subtree: true });
+}
 });
