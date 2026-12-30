@@ -59,42 +59,32 @@ main{max-width:none;width:100%;height:100%;margin:0;display:flex;flex-direction:
 .role{padding:6px;gap:6px;justify-content:space-between}
 .spell-main{padding:6px 8px;min-height:54px;gap:8px}
 .timer{font-size:20px}
-
 /* === OPTIMISATION TACTILE XENEON EDGE (2560x720) === */
 html, body {
-height: 100vh;
-overflow: hidden;
+min-height: 100vh;
+overflow-x: hidden;
+overflow-y: auto;
 user-select: none;
 -webkit-user-select: none;
 touch-action: manipulation;
 }
 
-/* En-tête compact pour gagner ~110px en hauteur */
+/* Masquer le titre et les emotes/icones decoratives du header */
+header h1, .topbar h1, .header h1, h1,
+header .emoji, header .emotes, header svg, header img,
+.topbar .emoji, .topbar .emotes, .topbar svg, .topbar img {
+display: none !important;
+}
+
+/* Compacter la barre haute et fusionner les controles utiles */
 header, .topbar, .header {
-padding: 6px 14px !important;
-min-height: unset !important;
-}
-h1 {
-font-size: 1.15rem !important;
-margin: 0 !important;
-}
-
-/* Boutons Bottines / Savoir +18 pleine largeur et plus hauts au doigt */
-.modifiers, .role-modifiers, [class*="mod"] {
-display: flex !important;
+padding: 4px 10px !important;
+min-height: 36px !important;
 gap: 6px !important;
-width: 100% !important;
-}
-.modifiers button, .role-modifiers button, button {
-min-height: 40px;
-touch-action: manipulation;
-}
-.modifiers button, .role-modifiers button {
-flex: 1 1 0 !important;
-font-size: 0.9rem !important;
 }
 
-/* Tuiles de sorts plus lisibles en un coup d'œil */
-.spell-card, .spell-btn, [class*="spell"] {
-min-height: 76px;
+/* Garder les 5 colonnes lisibles et les boutons tactiles */
+button {
+min-height: 34px;
+touch-action: manipulation;
 }
