@@ -138,3 +138,74 @@ touch-action: manipulation;
 [class*="timer"], [class*="cd"], .cooldown, .cd-text {
 font-variant-numeric: tabular-nums;
 }
+
+/* === XENEON EDGE POLISH V3 (ROLES + MODS + TUILES) === */
+.roles {
+display: grid !important;
+grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+gap: 12px !important;
+padding: 8px 12px 12px !important;
+align-items: start;
+}
+
+/* Titres de rôles bien mis en valeur */
+.roles > * > :first-child,
+.role-header,
+.lane-header {
+font-size: 1rem !important;
+font-weight: 800 !important;
+letter-spacing: 0.12em !important;
+text-transform: uppercase !important;
+color: #f3c869 !important;
+padding-bottom: 6px !important;
+margin-bottom: 6px !important;
+border-bottom: 1px solid rgba(243, 200, 105, 0.28) !important;
+}
+
+/* Espacement et largeur équilibrée pour Bottines & Savoir +18 */
+.roles > * > div:has(> button:nth-child(2)),
+.role-mods,
+.mods {
+display: grid !important;
+grid-template-columns: 1fr 1fr !important;
+gap: 10px !important;
+width: 100% !important;
+margin-bottom: 6px !important;
+}
+
+.roles button {
+min-height: 44px !important;
+border-radius: 10px !important;
+font-weight: 700 !important;
+touch-action: manipulation !important;
+}
+
+/* Tuiles de sorts : plus larges, plus hautes et plus confortables au doigt */
+.roles [class*="spell"],
+.roles .slot,
+.roles .card {
+border-radius: 12px !important;
+padding: 10px !important;
+gap: 8px !important;
+border: 1px solid rgba(255, 255, 255, 0.12) !important;
+transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.roles [class*="spell"]:active,
+.roles .slot:active,
+.roles .card:active {
+transform: scale(0.98);
+border-color: #f3c869 !important;
+}
+
+.roles img {
+border-radius: 9px !important;
+}
+
+/* Boutons secondaires (-15s / X / Changer le sort) plus faciles à viser */
+.roles [class*="spell"] button,
+.roles .slot button,
+.roles .card button {
+min-height: 40px !important;
+font-size: 0.88rem !important;
+}
