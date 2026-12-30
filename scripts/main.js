@@ -532,13 +532,15 @@ bindEvents();
 syncToolbar();
 renderAll();
 setInterval(tick, 250);
+
 window.addEventListener("DOMContentLoaded", () => {
-document.querySelectorAll("body *").forEach((el) => {
-if (el.closest("button, [class*='spell'], [class*='role'], .lane")) return;
-const r = el.getBoundingClientRect();
-const txt = (el.textContent || "").trim();
-if (r.top < 80 && r.left < 260 && r.width > 0 && r.height > 0 && r.height < 48 && txt.length <= 8) {
-  el.style.display = "none";
+const toolbar = document.querySelector(".toolbar");
+const lockBtn = document.getElementById("lockBtn");
+const soundBtn = document.getElementById("soundBtn");
+if (toolbar && lockBtn && soundBtn) {
+const rightGroup = document.createElement("div");
+rightGroup.style.cssText = "margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;";
+rightGroup.append(lockBtn, soundBtn);
+toolbar.appendChild(rightGroup);
 }
-});
 });
