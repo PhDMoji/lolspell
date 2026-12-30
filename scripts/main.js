@@ -532,3 +532,13 @@ bindEvents();
 syncToolbar();
 renderAll();
 setInterval(tick, 250);
+window.addEventListener("DOMContentLoaded", () => {
+document.querySelectorAll("body *").forEach((el) => {
+if (el.closest("button, [class*='spell'], [class*='role'], .lane")) return;
+const r = el.getBoundingClientRect();
+const txt = (el.textContent || "").trim();
+if (r.top < 80 && r.left < 260 && r.width > 0 && r.height > 0 && r.height < 48 && txt.length <= 8) {
+  el.style.display = "none";
+}
+});
+});
