@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>LoL Summoner Timers - Kraken Edge</title>
+<link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+<div class="ocean-fx" id="oceanFx" aria-hidden="true"></div>
+<main id="app">
+<div class="topbar">
+  <div class="brand">
+    <div class="octopus-badge" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M7 9c0-3.5 10-3.5 10 0 0 2.5-2 4-5 4s-5-1.5-5-4z" />
+        <circle cx="10" cy="9.5" r="1" fill="currentColor" />
+        <circle cx="14" cy="9.5" r="1" fill="currentColor" />
+        <path d="M8.5 13c-2.5 3-3.5 5.5-2.5 7.5M11 13.5v7M13 13.5v7M15.5 13c2.5 3 3.5 5.5 2.5 7.5" />
+      </svg>
+    </div>
+    <div>
+      <div class="title-wrap">
+        <h1>SUMMONER TIMERS</h1>
+        <span class="title-octos" aria-hidden="true">🐙 🫧 🐙</span>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button id="lockBtn" type="button">🔓 Mode prépa</button>
+    <button id="soundBtn" type="button">🔊 Son : ON</button>
+  </div>
+</div>
+<div class="errbox" id="errbox"></div>
+<div class="toolbar">
+  <button id="undo" type="button">↩ Annuler</button>
+  <button class="tp-evo" id="topTpEvoBtn" type="button">🐙 TP TOP : 300s → 210s</button>
+  <button class="tp-evo" id="otherTpEvoBtn" type="button">🐙 TP JGL/MID/ADC/SUP : 300s → 240s</button>
+</div>
+<div class="roles" id="roles"></div>
+</main>
+<div class="picker-backdrop" id="pickerBackdrop" role="dialog" aria-modal="true">
+<div class="picker">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+    <strong id="pickerTitle" style="color:var(--gold)">Choisir un sort</strong>
+    <button type="button" id="pickerClose">✕ Fermer</button>
+  </div>
+  <div class="picker-grid" id="pickerGrid"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="scripts/main.js"></script>
+</body>
+</html>
