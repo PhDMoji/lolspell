@@ -7,8 +7,8 @@ const SPELLS = {
   Ignite: { name: "Embrasement", cd: 180, icon: "SummonerDot.png" },
   Heal: { name: "Soin", cd: 240, icon: "SummonerHeal.png" },
   Barrier: { name: "Barrière", cd: 180, icon: "SummonerBarrier.png" },
-  Exhaust: { name: "Fatigue", cd: 210, icon: "SummonerExhaust.png" },
-  Cleanse: { name: "Purge", cd: 210, icon: "SummonerBoost.png" },
+  Exhaust: { name: "Fatigue", cd: 240, icon: "SummonerExhaust.png" },
+  Cleanse: { name: "Purge", cd: 240, icon: "SummonerBoost.png" },
   Ghost: { name: "Fantôme", cd: 240, icon: "SummonerHaste.png" }
 };
 
