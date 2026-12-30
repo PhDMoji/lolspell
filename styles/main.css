@@ -60,11 +60,81 @@ main{max-width:none;width:100%;height:100%;margin:0;display:flex;flex-direction:
 .spell-main{padding:6px 8px;min-height:54px;gap:8px}
 .timer{font-size:20px}
 
-/* === SAFE TOUCH POLISH === */
+/* === LOLSPELL EXACT XENEON EDGE (BARRE UNIQUE + TACTILE) === */
 html, body {
+margin: 0;
+background: #090b10 !important;
+overflow-x: hidden;
 touch-action: manipulation;
 -webkit-tap-highlight-color: transparent;
 }
-[class*="timer"], [class*="cd"], .cooldown {
+
+/* Retire l'arrière-plan animé et la barre haute redondante */
+.ocean-fx,
+.topbar,
+.errbox:empty {
+display: none !important;
+}
+
+/* Barre unique : Annuler + TP à gauche, Verrouillé/Prépa + Son tout à droite */
+.toolbar {
+display: flex !important;
+align-items: center !important;
+flex-wrap: nowrap !important;
+gap: 8px !important;
+padding: 6px 12px !important;
+}
+
+#undo {
+flex: 0 0 auto;
+}
+
+.tp-evo {
+flex: 0 1 auto;
+white-space: nowrap;
+}
+
+/* Déplace #lockBtn et #soundBtn dans la .toolbar via positionnement aligné à droite */
+#lockBtn,
+#soundBtn {
+position: fixed;
+top: 6px;
+z-index: 30;
+min-height: 36px;
+padding: 6px 12px;
+border-radius: 8px;
+}
+
+#soundBtn {
+right: 12px;
+}
+
+#lockBtn {
+right: 122px;
+}
+
+/* Espace à droite de .toolbar pour ne jamais chevaucher les 2 boutons */
+.toolbar {
+padding-right: 235px !important;
+}
+
+/* Colonnes des rôles : titres nets + modificateurs pleine largeur */
+.roles {
+gap: 10px !important;
+padding: 6px 12px 12px !important;
+}
+
+.roles > * {
+border-radius: 12px;
+}
+
+.roles button {
+min-height: 40px;
+border-radius: 8px;
+touch-action: manipulation;
+}
+
+/* Chiffres stables pendant les timers */
+[class*="timer"], [class*="cd"], .cooldown, .cd-text {
 font-variant-numeric: tabular-nums;
 }
